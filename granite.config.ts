@@ -1,7 +1,7 @@
 import { defineConfig } from "@apps-in-toss/web-framework/config";
 
 export default defineConfig({
-  appName: "face-reading",
+  appName: "face-reading-bruni",
   brand: {
     displayName: "관상 셀프 분석", // 화면에 노출될 한글 앱 이름
     primaryColor: "#E0913A", // 따뜻한 앰버·골드 (관상/운세 무드)
