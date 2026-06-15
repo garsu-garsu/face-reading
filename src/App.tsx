@@ -1,0 +1,182 @@
+import { closeView, graniteEvent } from "@apps-in-toss/web-framework";
+import { Loader } from "@toss/tds-mobile";
+import { useEffect, useRef, useState } from "react";
+
+import "./App.css";
+import { DexScreen } from "./screens/DexScreen";
+import { HomeScreen } from "./screens/HomeScreen";
+import { ResultScreen } from "./screens/ResultScreen";
+import { SelectScreen } from "./screens/SelectScreen";
+import { useAdGate } from "./hooks/useAdGate";
+import { useFaceState } from "./hooks/useFaceState";
+import { useInterstitialAd } from "./hooks/useInterstitialAd";
+import { selectionToAnimalId } from "./data/face";
+import { getTodayKey } from "./lib/dateKey";
+import { EVENT, track, trackScreen } from "./lib/analytics";
+
+type View = "home" | "select" | "result" | "dex";
+
+interface ResultInfo {
+  animalId: number;
+  sel: number[];
+  isNew: boolean;
+  collectedCount: number;
+  streakCount: number;
+}
+
+function App() {
+  const { state, completeReading, streakAtRisk, keepStreak } = useFaceState();
+  const { watchThen } = useAdGate();
+  const { maybeShow } = useInterstitialAd(3);
+
+  const [today, setToday] = useState<string>("");
+  const [view, setView] = useState<View>("home");
+  const [result, setResult] = useState<ResultInfo | null>(null);
+  // 현재 결과에서 광고로 해금한 섹션 키들 (결과마다 초기화)
+  const [unlocked, setUnlocked] = useState<Set<string>>(new Set());
+
+  // KST 오늘 날짜 키 로드
+  useEffect(() => {
+    let alive = true;
+    void getTodayKey().then((k) => {
+      if (alive) setToday(k);
+    });
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  // 최초 1회 게스트 가입 이벤트
+  const signedRef = useRef(false);
+  useEffect(() => {
+    if (signedRef.current) return;
+    signedRef.current = true;
+    if (localStorage.getItem("face:signed") == null) {
+      localStorage.setItem("face:signed", "1");
+      track(EVENT.signup, { method: "guest" });
+    }
+  }, []);
+
+  useEffect(() => {
+    trackScreen(view);
+  }, [view]);
+
+  // 토스 네이티브 뒤로가기 → 홈이 아니면 홈으로, 홈이면 앱 닫기
+  const viewRef = useRef(view);
+  viewRef.current = view;
+  useEffect(() => {
+    try {
+      return graniteEvent.addEventListener("backEvent", {
+        onEvent: () => {
+          if (viewRef.current !== "home") {
+            setView("home");
+          } else {
+            try {
+              closeView();
+            } catch {
+              /* 브라우저 무시 */
+            }
+          }
+        },
+      });
+    } catch {
+      return undefined;
+    }
+  }, []);
+
+  const goSelect = () => setView("select");
+
+  const onStart = () => {
+    const doneToday =
+      state.daily.dateKey === today && state.daily.doneCount > 0;
+    if (doneToday) {
+      watchThen(goSelect, "extra_reading"); // 추가 분석은 광고 보상
+    } else {
+      goSelect();
+    }
+  };
+
+  const onReadingDone = (sel: number[]) => {
+    const animalId = selectionToAnimalId(sel);
+    const res = completeReading(today, animalId);
+    track(EVENT.faceAnalyzed, { animal_id: animalId });
+    if (res.isNew) {
+      track(EVENT.animalCollected, {
+        animal_id: animalId,
+        total: res.collectedCount,
+      });
+    }
+    setUnlocked(new Set());
+    setResult({ animalId, sel, ...res });
+    maybeShow(() => setView("result"), "result");
+  };
+
+  const onUnlock = (section: string) => {
+    watchThen(() => {
+      setUnlocked((prev) => {
+        const next = new Set(prev);
+        next.add(section);
+        return next;
+      });
+      track(EVENT.sectionUnlocked, { section });
+    }, section);
+  };
+
+  const onExtra = () => watchThen(goSelect, "extra_reading");
+
+  const onKeepStreak = () =>
+    watchThen(() => keepStreak(today), "streak_save");
+
+  if (today === "") {
+    return (
+      <div
+        style={{
+          display: "flex",
+          justifyContent: "center",
+          alignItems: "center",
+          minHeight: "60vh",
+        }}
+      >
+        <Loader />
+      </div>
+    );
+  }
+
+  if (view === "select") {
+    return <SelectScreen onDone={onReadingDone} onBack={() => setView("home")} />;
+  }
+
+  if (view === "result" && result != null) {
+    return (
+      <ResultScreen
+        animalId={result.animalId}
+        sel={result.sel}
+        isNew={result.isNew}
+        collectedCount={result.collectedCount}
+        streakCount={result.streakCount}
+        unlocked={unlocked}
+        onUnlock={onUnlock}
+        onExtra={onExtra}
+        onGoDex={() => setView("dex")}
+        onHome={() => setView("home")}
+      />
+    );
+  }
+
+  if (view === "dex") {
+    return <DexScreen collected={state.collected} onBack={() => setView("home")} />;
+  }
+
+  return (
+    <HomeScreen
+      today={today}
+      state={state}
+      atRisk={streakAtRisk(today)}
+      onStart={onStart}
+      onKeepStreak={onKeepStreak}
+      onGoDex={() => setView("dex")}
+    />
+  );
+}
+
+export default App;
