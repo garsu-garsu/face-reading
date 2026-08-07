@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from "react";
 import "./App.css";
 import { DexScreen } from "./screens/DexScreen";
 import { HomeScreen } from "./screens/HomeScreen";
+import { OnboardingScreen } from "./screens/OnboardingScreen";
 import { ResultScreen } from "./screens/ResultScreen";
 import { SelectScreen } from "./screens/SelectScreen";
 import { useAdGate } from "./hooks/useAdGate";
@@ -15,6 +16,8 @@ import { getTodayKey } from "./lib/dateKey";
 import { EVENT, track, trackScreen } from "./lib/analytics";
 
 type View = "home" | "select" | "result" | "dex";
+
+const ONBOARDED_KEY = "face:onboarded";
 
 interface ResultInfo {
   animalId: number;
@@ -30,6 +33,10 @@ function App() {
   const { maybeShow } = useInterstitialAd(3);
 
   const [today, setToday] = useState<string>("");
+  // 첫 실행이면 소개 화면부터 — 한 번 보고 나면 다시 뜨지 않아요.
+  const [onboarded, setOnboarded] = useState(
+    () => localStorage.getItem(ONBOARDED_KEY) != null,
+  );
   const [view, setView] = useState<View>("home");
   const [result, setResult] = useState<ResultInfo | null>(null);
   // 현재 결과에서 광고로 해금한 섹션 키들 (결과마다 초기화)
@@ -139,6 +146,18 @@ function App() {
       >
         <Loader />
       </div>
+    );
+  }
+
+  if (!onboarded) {
+    return (
+      <OnboardingScreen
+        onStart={() => {
+          localStorage.setItem(ONBOARDED_KEY, "1");
+          setOnboarded(true);
+          trackScreen("onboarding_done");
+        }}
+      />
     );
   }
 
