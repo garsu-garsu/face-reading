@@ -70,7 +70,7 @@ export function ResultScreen({
       <Top
         title={
           <Top.TitleParagraph size={22}>
-            오늘의 관상이 나왔어요
+            내 얼굴 관상 결과가 나왔어요
           </Top.TitleParagraph>
         }
       />
@@ -108,6 +108,13 @@ export function ResultScreen({
               ✨ 도감에 새로 추가! ({collectedCount}/{TOTAL_ANIMALS})
             </div>
           )}
+        </div>
+
+        {/* 공유 — 결과 카드 바로 아래. 아래로 스크롤하기 전에 자랑할 수 있게 앞으로 뺐어요. */}
+        <div style={{ marginTop: 14 }}>
+          <Button size="large" display="full" onClick={onShare}>
+            🪞 친구에게 내 동물상 자랑하기
+          </Button>
         </div>
 
         {/* 종합평 (무료) */}
@@ -228,9 +235,6 @@ export function ResultScreen({
             marginTop: 16,
           }}
         >
-          <Button variant="weak" display="full" onClick={onShare}>
-            결과 공유하기
-          </Button>
           <Button variant="weak" display="full" onClick={onExtra}>
             📺 광고 보고 관상 하나 더
           </Button>

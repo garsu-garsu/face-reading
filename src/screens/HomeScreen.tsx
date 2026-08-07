@@ -3,7 +3,7 @@ import { Button, TextButton, Top, useToast } from "@toss/tds-mobile";
 import { BannerAd } from "../components/BannerAd";
 import { canRequestNotifyConsent, requestNotifyConsent } from "../data/notify";
 import { EVENT, track } from "../lib/analytics";
-import { ANIMALS, TOTAL_ANIMALS, rankOf } from "../data/face";
+import { ANIMALS, TOTAL_ANIMALS, rankOf, todayTip } from "../data/face";
 import type { FaceState } from "../hooks/useFaceState";
 
 interface Props {
@@ -52,15 +52,38 @@ export function HomeScreen({
   return (
     <div style={{ paddingBottom: 32 }}>
       <Top
-        title={<Top.TitleParagraph size={28}>관상 셀프 분석</Top.TitleParagraph>}
+        {/* 앱 이름은 토스 상단 바가 이미 보여줘요. 여기서 또 쓰면 헤더가 겹쳐 보여
+            "자체 헤더 중복"으로 심사 반려돼요. 대신 무엇을 얻는지를 적어요. */}
+        title={
+          <Top.TitleParagraph size={28}>내 얼굴은 무슨 동물상?</Top.TitleParagraph>
+        }
         subtitleBottom={
           <Top.SubtitleParagraph size={15}>
-            내 얼굴은 무슨 동물상? 부위로 보는 오늘의 관상
+            눈·코·입만 고르면 바로 보는 무료 얼굴 관상
           </Top.SubtitleParagraph>
         }
       />
 
       <div style={{ padding: "8px 20px 0" }}>
+        {/* 오늘의 인상 한마디 — 관상을 안 봐도 매일 바뀌는 읽을 거리 */}
+        <div
+          style={{
+            background: "linear-gradient(160deg, #FFF1DC 0%, #FCE3C7 100%)",
+            borderRadius: 16,
+            padding: "16px 18px",
+            marginBottom: 14,
+          }}
+        >
+          <div style={{ fontSize: 13, color: "#A0763A", fontWeight: 700 }}>
+            🪞 오늘의 인상 한마디
+          </div>
+          <div
+            style={{ fontSize: 15, lineHeight: 1.7, color: TEXT, marginTop: 6 }}
+          >
+            {todayTip(today)}
+          </div>
+        </div>
+
         {/* 상태 요약 */}
         <div
           style={{
@@ -127,7 +150,7 @@ export function HomeScreen({
         {/* CTA */}
         <div style={{ marginTop: 20 }}>
           <Button size="large" display="full" onClick={onStart}>
-            {doneToday ? "오늘 관상 한 번 더" : "오늘의 관상 보기"}
+            {doneToday ? "얼굴 관상 한 번 더 보기" : "내 얼굴 관상 보기"}
           </Button>
         </div>
         <div style={{ marginTop: 12 }}>

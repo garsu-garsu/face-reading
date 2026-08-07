@@ -170,9 +170,12 @@ function App() {
   if (!onboarded) {
     return (
       <OnboardingScreen
+        today={today}
         onStart={() => {
           localStorage.setItem(ONBOARDED_KEY, "1");
           setOnboarded(true);
+          // 소개 → 홈 → 다시 시작 버튼은 한 번 더 누르게 만들어요. 바로 부위 선택으로 보내요.
+          setView("select");
           trackScreen("onboarding_done");
         }}
       />
