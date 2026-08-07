@@ -7,14 +7,17 @@ const BASE = process.env.BASE_URL ?? "http://localhost:5173/";
 const OUT = "screenshots";
 mkdirSync(OUT, { recursive: true });
 
-const VIEWPORT = { width: 390, height: 844 };
+// 토스 콘솔 세로 스크린샷 규격은 636x1048 정확히 — 리사이즈가 안 되니
+// 배율 2배로 렌더해서 그 해상도로 바로 찍어요(318x524 @2x = 636x1048).
+const VIEWPORT = { width: 318, height: 524 };
 let n = 0;
 
 async function shot(page, name) {
   n += 1;
   const file = `${OUT}/${String(n).padStart(2, "0")}-${name}.png`;
   await page.waitForTimeout(400);
-  await page.screenshot({ path: file, fullPage: true });
+  // 전체 페이지가 아니라 화면 한 컷만 — 스토어 규격이 636x1048 고정이에요.
+  await page.screenshot({ path: file });
   console.log("📸", file);
 }
 
