@@ -54,7 +54,7 @@ export interface CompleteResult {
 }
 
 export function useFaceState() {
-  const [state, setState] = useState<FaceState>(() => load());
+  const [state, setState] = useState(() => load());
 
   const update = useCallback((next: FaceState) => {
     save(next);

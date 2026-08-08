@@ -33,7 +33,7 @@ function AppScreens() {
   const { watchThen } = useAdGate();
   const { maybeShow } = useInterstitialAd(3);
 
-  const [today, setToday] = useState<string>("");
+  const [today, setToday] = useState("");
   // 첫 실행이면 소개 화면부터 — 한 번 보고 나면 다시 뜨지 않아요.
   const [onboarded, setOnboarded] = useState(
     () => localStorage.getItem(ONBOARDED_KEY) != null,

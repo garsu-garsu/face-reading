@@ -20,7 +20,7 @@ export function OnboardingScreen({ today, onStart }: Props) {
     <div style={{ paddingBottom: 32 }}>
         {/* 앱 이름은 토스 상단 바가 이미 보여줘요 — 여기서 또 쓰면 헤더가 겹쳐 보여요. */}
       <Top
-        title={<Top.TitleParagraph size={26}>얼굴 관상 보기</Top.TitleParagraph>}
+        title={<Top.TitleParagraph size={28}>얼굴 관상 보기</Top.TitleParagraph>}
         subtitleBottom={
           <Top.SubtitleParagraph size={15}>
             얼굴 부위만 고르면 나오는 무료 관상 · 내 얼굴은 무슨 동물상?
