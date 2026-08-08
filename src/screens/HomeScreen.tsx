@@ -1,6 +1,5 @@
 import { Button, TextButton, Top, useToast } from "@toss/tds-mobile";
 
-import { BannerAd } from "../components/BannerAd";
 import { canRequestNotifyConsent, requestNotifyConsent } from "../data/notify";
 import { EVENT, track } from "../lib/analytics";
 import { ANIMALS, TOTAL_ANIMALS, rankOf, todayTip } from "../data/face";
@@ -168,9 +167,6 @@ export function HomeScreen({
         )}
       </div>
 
-      <div style={{ marginTop: 20 }}>
-        <BannerAd slot="home" />
-      </div>
     </div>
   );
 }

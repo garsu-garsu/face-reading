@@ -1,7 +1,6 @@
 import { TextButton, Top } from "@toss/tds-mobile";
 import { useState } from "react";
 
-import { BannerAd } from "../components/BannerAd";
 import { ANIMALS, TOTAL_ANIMALS, rankOf } from "../data/face";
 
 interface Props {
@@ -134,9 +133,6 @@ export function DexScreen({ collected, onBack }: Props) {
         </TextButton>
       </div>
 
-      <div style={{ marginTop: 16 }}>
-        <BannerAd slot="dex" />
-      </div>
     </div>
   );
 }
