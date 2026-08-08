@@ -2,7 +2,7 @@ import { getTossShareLink, share } from "@apps-in-toss/web-framework";
 
 import { isInTossApp } from "../lib/tossEnv";
 
-// granite.config.ts 의 appName / brand.icon 과 맞춰야 해요.
+// apps-in-toss.config.ts 의 appName / brand.icon 과 맞춰야 해요.
 // "/" 를 넘기면 링크가 만들어지지 않아 공유를 받은 사람이 앱으로 못 들어와요.
 const DEEP_LINK = "intoss://face-reading-bruni";
 const OG_IMAGE =
