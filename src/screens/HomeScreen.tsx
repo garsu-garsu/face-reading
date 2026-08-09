@@ -1,9 +1,12 @@
 import { Button, TextButton, Top, useToast } from "@toss/tds-mobile";
+import { useEffect, useRef } from "react";
 
+import { CoachMark } from "../components/CoachMark";
 import { canRequestNotifyConsent, requestNotifyConsent } from "../data/notify";
 import { EVENT, track } from "../lib/analytics";
 import { ANIMALS, TOTAL_ANIMALS, rankOf, todayTip } from "../data/face";
 import type { FaceState } from "../hooks/useFaceState";
+import { useOnboarding } from "../hooks/useOnboarding";
 
 interface Props {
   today: string;
@@ -40,6 +43,26 @@ export function HomeScreen({
   const todayEntry = state.history.find((h) => h.dateKey === today);
   const todayAnimal = todayEntry != null ? ANIMALS[todayEntry.animalId] : null;
 
+  // 첫 실행에만 도는 코치마크 — 오늘의 한마디 → 도감 → 관상 보기 버튼 순서로 짚어줘요.
+  const { index: tourIndex, next: tourNext, skip: tourSkip } = useOnboarding(3);
+  const tipRef = useRef<HTMLDivElement>(null);
+  const dexRef = useRef<HTMLDivElement>(null);
+  const ctaRef = useRef<HTMLDivElement>(null);
+
+  // 강조된 요소는 코치마크 덮개에 가려 직접 눌리지 않아요. 화면 전체에서 클릭을 가로채
+  // 어디를 눌러도 다음 단계로 넘어가게 합니다. 건너뛰기 버튼만 그대로 통과시켜요.
+  useEffect(() => {
+    if (tourIndex < 0) return;
+    const onClick = (event: MouseEvent) => {
+      if ((event.target as HTMLElement | null)?.closest("[data-tour-skip]") != null) return;
+      event.preventDefault();
+      event.stopPropagation();
+      tourNext();
+    };
+    window.addEventListener("click", onClick, true);
+    return () => window.removeEventListener("click", onClick, true);
+  }, [tourIndex, tourNext]);
+
   const onNotify = async () => {
     const r = await requestNotifyConsent();
     if (r != null) {
@@ -66,6 +89,7 @@ export function HomeScreen({
       <div style={{ padding: "8px 20px 0" }}>
         {/* 오늘의 인상 한마디 — 관상을 안 봐도 매일 바뀌는 읽을 거리 */}
         <div
+          ref={tipRef}
           style={{
             background: "linear-gradient(160deg, #FFF1DC 0%, #FCE3C7 100%)",
             borderRadius: 16,
@@ -147,12 +171,12 @@ export function HomeScreen({
         )}
 
         {/* CTA */}
-        <div style={{ marginTop: 20 }}>
+        <div ref={ctaRef} style={{ marginTop: 20 }}>
           <Button size="large" display="full" onClick={onStart}>
             {doneToday ? "얼굴 관상 한 번 더 보기" : "내 얼굴 관상 보기"}
           </Button>
         </div>
-        <div style={{ marginTop: 12 }}>
+        <div ref={dexRef} style={{ marginTop: 12 }}>
           <Button variant="weak" size="large" display="full" onClick={onGoDex}>
             동물상 도감 보기
           </Button>
@@ -167,6 +191,24 @@ export function HomeScreen({
         )}
       </div>
 
+      <CoachMark
+        targetRef={tipRef}
+        open={tourIndex === 0}
+        message="오늘의 인상 한마디예요. 관상을 안 봐도 매일 바뀌어요."
+        onSkip={tourSkip}
+      />
+      <CoachMark
+        targetRef={dexRef}
+        open={tourIndex === 1}
+        message="지금까지 모은 동물상은 도감에서 모아 볼 수 있어요."
+        onSkip={tourSkip}
+      />
+      <CoachMark
+        targetRef={ctaRef}
+        open={tourIndex === 2}
+        message="눈·코·입만 고르면 30초 만에 내 얼굴 관상이 나와요."
+        onSkip={tourSkip}
+      />
     </div>
   );
 }
